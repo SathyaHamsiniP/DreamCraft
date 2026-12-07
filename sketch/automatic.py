@@ -1,5 +1,6 @@
 """Build a level from real predictions, with bounded and visible repairs."""
 from copy import deepcopy
+import math
 
 import cv2
 import numpy as np
@@ -59,6 +60,9 @@ def repair_level(level, allow_repairs=True):
             if len(supports) == 1:
                 before = deepcopy(obj)
                 obj['y'] = supports[0]['y'] - obj['height']
+                # Subtraction followed by addition can put the base one rounding step inside the platform.
+                if obj['y'] + obj['height'] > supports[0]['y']:
+                    obj['y'] = math.nextafter(obj['y'], -math.inf)
                 if obj != before:
                     try:
                         validate_level(working)
